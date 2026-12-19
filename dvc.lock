@@ -1,0 +1,116 @@
+schema: '2.0'
+stages:
+  download_data:
+    cmd: python -m src.data.download
+    deps:
+    - path: src/config.py
+      hash: md5
+      md5: d4110b208afa7ba1b061177ebea7118f
+      size: 1878
+    - path: src/data/download.py
+      hash: md5
+      md5: 0fbc3e8ca40a57fa5301e08f6f9f050d
+      size: 1391
+    params:
+      params.yaml:
+        data.raw_path: data/raw/telco_churn.csv
+        data.url: 
+          https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+    outs:
+    - path: data/raw/telco_churn.csv
+      hash: md5
+      md5: 3b0bfab28a8101b4e4fdd08025a5c235
+      size: 970457
+  validate_data:
+    cmd: python -m src.data.validate
+    deps:
+    - path: data/raw/telco_churn.csv
+      hash: md5
+      md5: 3b0bfab28a8101b4e4fdd08025a5c235
+      size: 970457
+    - path: src/data/validate.py
+      hash: md5
+      md5: 0a9113402e528516c2c29a85fc2af555
+      size: 3389
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: 76a1f4bc837857f28995ca579789e739
+      size: 92
+  preprocess_data:
+    cmd: python -m src.features.preprocess
+    deps:
+    - path: data/raw/telco_churn.csv
+      hash: md5
+      md5: 3b0bfab28a8101b4e4fdd08025a5c235
+      size: 970457
+    - path: src/features/preprocess.py
+      hash: md5
+      md5: 87ffc10e917f12d7ff64518d81dcd542
+      size: 4728
+    params:
+      params.yaml:
+        split:
+          test_size: 0.2
+          validation_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 32699c022cf704fd6fcea0e9a83ff94b.dir
+      size: 979444
+      nfiles: 3
+  train_model:
+    cmd: python -m src.training.train
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 32699c022cf704fd6fcea0e9a83ff94b.dir
+      size: 979444
+      nfiles: 3
+    - path: src/features/preprocess.py
+      hash: md5
+      md5: 87ffc10e917f12d7ff64518d81dcd542
+      size: 4728
+    - path: src/training/train.py
+      hash: md5
+      md5: 6158e1ed7e5d08f762d0d77f05387802
+      size: 1691
+    params:
+      params.yaml:
+        model:
+          type: logistic_regression
+          logistic_regression:
+            C: 1.0
+            max_iter: 1000
+          random_state: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 73b8fdfbdb6421ad950daa5157f4cb90
+      size: 8106
+    - path: models/training_metadata.json
+      hash: md5
+      md5: bb01d829b9a4797422e7a3d9c2278cad
+      size: 120
+  evaluate_model:
+    cmd: python -m src.evaluation.evaluate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 32699c022cf704fd6fcea0e9a83ff94b.dir
+      size: 979444
+      nfiles: 3
+    - path: models/model.joblib
+      hash: md5
+      md5: 73b8fdfbdb6421ad950daa5157f4cb90
+      size: 8106
+    - path: src/evaluation/evaluate.py
+      hash: md5
+      md5: ddf1b5f5ed77c1df745973aac7615f2c
+      size: 3100
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 9e05a6c9bff951da9eb0be19f745a750
+      size: 733

@@ -1,0 +1,51 @@
+stages:
+  download_data:
+    cmd: python -m src.data.download
+    deps:
+      - src/data/download.py
+      - src/config.py
+    params:
+      - data.url
+      - data.raw_path
+    outs:
+      - data/raw/telco_churn.csv
+
+  validate_data:
+    cmd: python -m src.data.validate
+    deps:
+      - data/raw/telco_churn.csv
+      - src/data/validate.py
+    outs:
+      - reports/validation.json
+
+  preprocess_data:
+    cmd: python -m src.features.preprocess
+    deps:
+      - data/raw/telco_churn.csv
+      - src/features/preprocess.py
+    params:
+      - split
+    outs:
+      - data/processed
+
+  train_model:
+    cmd: python -m src.training.train
+    deps:
+      - data/processed
+      - src/training/train.py
+      - src/features/preprocess.py
+    params:
+      - model
+    outs:
+      - models/model.joblib
+      - models/training_metadata.json
+
+  evaluate_model:
+    cmd: python -m src.evaluation.evaluate
+    deps:
+      - data/processed
+      - models/model.joblib
+      - src/evaluation/evaluate.py
+    metrics:
+      - reports/metrics.json:
+          cache: false

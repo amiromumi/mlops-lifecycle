@@ -1,0 +1,29 @@
+# Keep the build context small and free of local-only artifacts.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+
+# DVC internals and data (the model is baked in, data is not needed).
+.dvc
+dvc.lock
+data
+
+# Local reports and candidate models are not part of the image.
+reports
+models/candidate
+models/model.joblib
+models/training_metadata.json
+
+# Docs and local environment files.
+docs
+README.md
+.env
+.env.example
+docker-compose.yml
+tests

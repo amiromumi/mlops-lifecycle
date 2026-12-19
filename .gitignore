@@ -1,0 +1,36 @@
+# Data and model artifacts (versioned with DVC, not Git)
+data/raw/*
+data/processed/*
+data/incoming/*
+data/monitoring/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+models/*
+!models/.gitkeep
+
+reports/*
+!reports/.gitkeep
+!reports/metrics.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# DVC
+/.dvc/cache
+/.dvc/tmp
+
+# Environments and secrets
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

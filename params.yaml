@@ -1,0 +1,42 @@
+data:
+  url: "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
+  raw_path: "data/raw/telco_churn.csv"
+  processed_dir: "data/processed"
+
+split:
+  test_size: 0.2
+  validation_size: 0.2
+  random_state: 42
+
+model:
+  type: "logistic_regression"
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+  random_state: 42
+
+# Promotion thresholds (finalized in Stage 5).
+# Rationale: DummyClassifier (most_frequent) baseline has F1 = 0.0 on this
+# dataset (it never predicts the positive class) and a class-proportional
+# baseline reaches F1 ~= 0.30. The initial model achieves validation F1 = 0.64.
+# min_f1 = 0.60 keeps a meaningful quality floor below the observed baseline
+# while allowing candidates; regression vs the champion is guarded separately
+# by max_regression. Lowering further would weaken the quality gate.
+promotion:
+  min_f1: 0.60
+  min_recall: 0.50
+  max_regression: 0.01
+  comparison_split: "validation"
+
+drift:
+  reference_split: "train"
+  report_dir: "reports/drift"
+  drift_share_threshold: 0.3
+
+simulation:
+  n_rows: 1000
+  random_state: 42
+
+api:
+  host: "0.0.0.0"
+  port: 8000

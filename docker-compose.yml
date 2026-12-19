@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: mlops-lifecycle-api
+    container_name: mlops-lifecycle-api
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_LEVEL=INFO
+      - MODEL_DIR=/app/models
+    volumes:
+      # Override the baked-in champion at runtime if desired:
+      # - ./models/champion:/app/models/champion:ro
+      - ./models/champion:/app/models/champion:ro
+    restart: unless-stopped

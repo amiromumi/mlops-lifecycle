@@ -1,0 +1,75 @@
+name: CT (Continuous Training)
+
+on:
+  schedule:
+    # Every Monday at 03:00 UTC. Scheduled CT is a demonstration: the
+    # incoming data is simulated because no real production feed exists.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      drifted:
+        description: "Simulate drifted incoming data"
+        type: boolean
+        default: false
+      force_retrain:
+        description: "Train a candidate even without significant drift"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  continuous-training:
+    name: Data validation, drift detection, candidate training
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # CI/CT runners have no access to a private local DVC remote, so the
+      # dataset is re-fetched from the public URL and the full DVC pipeline
+      # is reproduced from scratch (stage download_data downloads it).
+      - name: Reproduce DVC pipeline (fetches dataset from public URL)
+        run: dvc repro
+
+      - name: Bootstrap champion (only if no champion exists yet)
+        run: python -m src.registry.model_manager
+
+      - name: Generate simulated incoming data
+        run: |
+          if [ "${{ inputs.drifted }}" = "true" ]; then
+            python -m src.monitoring.simulate_data --drifted --output data/incoming/incoming_ct.csv
+          else
+            python -m src.monitoring.simulate_data --output data/incoming/incoming_ct.csv
+          fi
+
+      - name: Run one CT cycle
+        run: |
+          FORCE=""
+          if [ "${{ inputs.force_retrain }}" = "false" ]; then FORCE="--no-force"; fi
+          python -m src.training.ct --incoming data/incoming/incoming_ct.csv $FORCE
+
+      - name: Show CT result
+        run: cat reports/ct/ct_result.json
+
+      - name: Upload CT reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ct-reports
+          path: |
+            reports/ct/
+            reports/drift/
+          retention-days: 30

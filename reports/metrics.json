@@ -1,0 +1,50 @@
+{
+  "validation": {
+    "accuracy": 0.822569,
+    "precision": 0.692547,
+    "recall": 0.596257,
+    "f1": 0.640805,
+    "confusion_matrix": [
+      [
+        936,
+        99
+      ],
+      [
+        151,
+        223
+      ]
+    ]
+  },
+  "test": {
+    "accuracy": 0.782825,
+    "precision": 0.60559,
+    "recall": 0.52139,
+    "f1": 0.560345,
+    "confusion_matrix": [
+      [
+        908,
+        127
+      ],
+      [
+        179,
+        195
+      ]
+    ]
+  },
+  "dummy_baseline": {
+    "accuracy": 0.734564,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "confusion_matrix": [
+      [
+        1035,
+        0
+      ],
+      [
+        374,
+        0
+      ]
+    ]
+  }
+}
